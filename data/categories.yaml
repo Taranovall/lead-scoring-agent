@@ -1,0 +1,18 @@
+categories:
+  - name: enterprise_inquiry
+    description: Large organization (hundreds+ employees) asking about pricing, security, SSO, contracts, or rollout across many seats.
+  - name: small_business
+    description: Small company or startup (under ~50 employees) interested in buying for their own team.
+  - name: partnership
+    description: Agency, reseller, integrator, or vendor proposing collaboration, referrals, or integrations.
+  - name: job_seeker
+    description: Person asking about jobs, internships, or sending a resume. Not a buying inquiry.
+  - name: spam
+    description: Unsolicited promotion, SEO/link-building, crypto, phishing, gibberish, or irrelevant mass outreach.
+
+scoring:
+  5: Strong buying intent, clear budget/authority or concrete timeline, large deal potential. Contact sales immediately.
+  4: Clear buying interest with specific needs, but missing budget, timeline, or decision-maker confirmation.
+  3: Genuine but vague or early-stage interest; worth a follow-up or nurture sequence.
+  2: Weak fit or low intent (e.g. general curiosity, tiny scope, partnership with unclear value).
+  1: No sales value (spam, job seekers, or irrelevant). Do not follow up as a sales lead.

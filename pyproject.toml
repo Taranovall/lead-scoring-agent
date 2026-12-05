@@ -1,0 +1,31 @@
+[project]
+name = "lead-scoring-agent"
+version = "0.1.0"
+description = "LLM agent that classifies and scores inbound leads with LangGraph"
+readme = "README.md"
+authors = [
+    { name = "aleksandrtaranov", email = "taranov5204@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-anthropic>=1.9.0",
+    "langchain-core>=1.9.1",
+    "langchain-google-genai>=4.5.4",
+    "langchain-openai>=1.8.7",
+    "langgraph>=1.2.25",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+]
+
+[project.scripts]
+lead-scoring-agent = "lead_scoring_agent.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,26 @@
+lead_id,category,score,confidence,needs_review,reason
+L001,enterprise_inquiry,5,1.0,False,Large enterprise evaluating 600 seats with explicit security requirements and Q1 decision timeline.
+L015,enterprise_inquiry,5,1.0,False,"Large organization with 1,200 seats, budget approved, and specific enterprise requirements."
+L006,enterprise_inquiry,5,0.99,False,Hospital network with 11 sites and approved budget seeking a HIPAA compliant demo.
+L020,enterprise_inquiry,5,0.95,False,VP of Sales at a large retailer with 80 stores explicitly planning an RFP next month.
+L010,enterprise_inquiry,4,0.95,False,Mid-sized company with 250 employees expressing genuine interest in a pilot and Salesforce integration.
+L012,small_business,4,0.95,False,Clear buying intent and timeline from a small 4-person design studio ready to purchase this month.
+L017,small_business,4,0.95,False,A 20-person seed-stage startup with clear interest in a demo and startup pricing.
+L002,small_business,3,0.95,False,A small bakery owner inquiring about basic plan pricing for 6 staff represents genuine early-stage interest.
+L003,partnership,3,0.95,False,A 12-person marketing agency is proposing a referral partnership with 40 potential client accounts.
+L007,small_business,3,0.95,False,Solo owner with two techs inquiring about a free trial and quote follow-up tool.
+L008,partnership,3,0.95,False,An agency is asking to explore an integration partnership and access API docs.
+L013,partnership,3,0.95,False,"Cloud reseller wants to bundle the product for their 200+ SMB customers, offering good potential channel value."
+L019,small_business,3,0.95,False,"Law firm of 15 attorneys interested in a demo for client intake, though still weighing spreadsheets."
+L024,enterprise_inquiry,3,0.9,False,"Mid-sized company with 150 staff asking for options, but no timeline yet."
+L016,small_business,2,0.95,False,General curiosity with very low intent and vague scope from a small company.
+L022,partnership,2,0.95,False,"Freelance developer proposing a marketplace integration, which falls under partnership rather than direct software purchase."
+L025,small_business,2,0.95,False,Team of three with low budget constraints represents a weak sales fit and low intent.
+L021,small_business,2,0.85,False,"The lead asks about tracking candidates for their firm but also inquires about jobs, indicating mixed or weak buying intent."
+L004,job_seeker,1,1.0,False,"The sender is asking about open positions and attaching a CV, which is a job inquiry with no sales value."
+L005,spam,1,1.0,False,Unsolicited SEO promotion offering guaranteed Google rankings and backlinks.
+L009,spam,1,1.0,False,The message is unsolicited cryptocurrency promotion with a suspicious link.
+L011,job_seeker,1,1.0,False,"The sender is a recent graduate looking for an internship, which has no sales value."
+L014,spam,1,1.0,False,The message contains gibberish test text with no buying intent.
+L018,spam,1,1.0,False,This is an unsolicited cold sales pitch attempting to sell an email list.
+L023,spam,1,1.0,False,The message is a phishing attempt claiming account suspension with a suspicious link.
