@@ -6,7 +6,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
 from lead_scoring_agent.config import ScoringConfig
-from lead_scoring_agent.graph import MAX_TOOL_CALLS, build_graph
+from lead_scoring_agent.graph import MAX_TOOL_CALLS, SKIPPED_TOOL_CALL, build_graph, tool_trace
 from lead_scoring_agent.schema import Lead, LLMDecision
 
 CONFIG = ScoringConfig(
@@ -90,6 +90,27 @@ def test_tool_calls_are_capped():
     llm = FakeLLM(research_steps=endless, decisions=[LLMDecision(category="spam", score=1, reason="Junk.", confidence=0.9)])
     state = run(llm)
     assert state["tool_calls"] <= MAX_TOOL_CALLS
+
+
+def test_parallel_tool_calls_cannot_exceed_the_cap():
+    def batch(prefix):
+        return AIMessage("", tool_calls=[
+            {"name": "extract_buying_signals", "args": {"message": "hi"}, "id": f"{prefix}{i}"} for i in range(3)
+        ])
+
+    llm = FakeLLM(
+        research_steps=[batch("a"), batch("b"), AIMessage("READY")],
+        decisions=[LLMDecision(category="spam", score=1, reason="Junk.", confidence=0.9)],
+    )
+    state = run(llm)
+    executed = [m for m in state["messages"] if m.type == "tool" and m.content != SKIPPED_TOOL_CALL]
+    skipped = [m for m in state["messages"] if m.type == "tool" and m.content == SKIPPED_TOOL_CALL]
+    assert state["tool_calls"] == len(executed) == MAX_TOOL_CALLS
+    # Every call still gets a reply: providers reject a history with unanswered tool calls.
+    assert [m.tool_call_id for m in skipped] == ["b1", "b2"]
+    # The audit log lists only the tools that really ran.
+    assert len(tool_trace(state["messages"])) == MAX_TOOL_CALLS
+    assert state["result"].category == "spam"
 
 
 def test_llm_failure_in_research_goes_to_fallback_instead_of_crashing():

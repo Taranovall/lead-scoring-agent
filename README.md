@@ -1,5 +1,7 @@
 # Lead Scoring Agent
 
+`Python · LangGraph · LangChain · Pydantic · pytest`
+
 An LLM agent that triages inbound sales leads. For every lead it picks a category, gives a priority score from 1 to 5 with a one-line reason, and writes everything to a file the sales team can review. Built with **LangGraph**; runs on **Gemini, OpenAI or Claude**.
 
 The agent is **read-only by design**: it can inspect lead data, but it has no way to change any system, send messages or act on instructions hidden inside a lead.
@@ -107,7 +109,7 @@ flowchart TD
 
 ## Reliability
 
-- **Client-side rate limiting.** A LangChain `InMemoryRateLimiter` spreads requests evenly under the provider's per-minute quota (`LLM_REQUESTS_PER_MINUTE`, default 12 — the Gemini free tier allows 15). This removed 429 errors entirely in testing.
+- **Client-side rate limiting.** A LangChain `InMemoryRateLimiter` spreads requests evenly under the provider's per-minute quota (`LLM_REQUESTS_PER_MINUTE`, default 12 — the Gemini free tier allows 15). There were no 429 errors in my test runs with it on.
 - **Transport retries.** Temporary errors (429, 5xx, network) are retried by the provider SDK with exponential backoff and jitter. They are captured per lead in the `retries` field by hooking the SDK's logger.
 - **Semantic retries.** Invalid model answers are retried with the validation error as feedback (see *validate* above).
 - **One bad lead never stops the run.** Failures in the graph send the lead to `fallback`; anything unexpected is caught in the pipeline. `results.csv` is written in a `finally` block, so finished leads are kept even if the run is interrupted.

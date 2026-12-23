@@ -21,7 +21,7 @@ Safeguards:
 from typing import Annotated, Literal, TypedDict
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
@@ -32,6 +32,7 @@ from .schema import Lead, LeadScore, LLMDecision
 from .tools import TOOLS
 
 MAX_TOOL_CALLS = 4
+SKIPPED_TOOL_CALL = "Skipped: tool call limit reached."
 MAX_ATTEMPTS = 3
 REVIEW_CONFIDENCE_THRESHOLD = 0.6
 
@@ -116,8 +117,16 @@ def build_graph(llm: BaseChatModel, config: ScoringConfig):
 
     def run_tools(state: LeadState) -> LeadState:
         last = state["messages"][-1]
-        update = tool_node.invoke({"messages": [last]})
-        return {"messages": update["messages"], "tool_calls": state["tool_calls"] + len(last.tool_calls)}
+        # The model may ask for several tools at once, so the cap is applied inside the batch too.
+        remaining = MAX_TOOL_CALLS - state["tool_calls"]
+        allowed, skipped = last.tool_calls[:remaining], last.tool_calls[remaining:]
+        update = tool_node.invoke({"messages": [last.model_copy(update={"tool_calls": allowed})]})
+        # Skipped calls still need a reply: providers reject a history with unanswered tool calls.
+        replies = [
+            ToolMessage(SKIPPED_TOOL_CALL, name=call["name"], tool_call_id=call["id"], status="error")
+            for call in skipped
+        ]
+        return {"messages": update["messages"] + replies, "tool_calls": state["tool_calls"] + len(allowed)}
 
     def decide(state: LeadState) -> LeadState:
         lead = state["lead"]
@@ -208,15 +217,19 @@ def build_graph(llm: BaseChatModel, config: ScoringConfig):
 
 
 def _tool_findings(messages: list[AnyMessage]) -> str:
-    findings = [f"{m.name}: {m.content}" for m in messages if m.type == "tool"]
+    findings = [
+        f"{m.name}: {m.content}" for m in messages if m.type == "tool" and m.content != SKIPPED_TOOL_CALL
+    ]
     return "; ".join(findings) if findings else "none"
 
 
 def tool_trace(messages: list[AnyMessage]) -> list[dict]:
-    """Tool calls made for a lead, for the decision log."""
+    """Tool calls that were executed for a lead, for the decision log."""
+    executed = {m.tool_call_id for m in messages if m.type == "tool" and m.content != SKIPPED_TOOL_CALL}
     trace = []
     for m in messages:
         if isinstance(m, AIMessage):
             for call in m.tool_calls:
-                trace.append({"tool": call["name"], "args": call["args"]})
+                if call["id"] in executed:
+                    trace.append({"tool": call["name"], "args": call["args"]})
     return trace
