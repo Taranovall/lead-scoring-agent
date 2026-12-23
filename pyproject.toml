@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "LLM agent that classifies and scores inbound leads with LangGraph"
 readme = "README.md"
 authors = [
-    { name = "aleksandrtaranov", email = "taranov5204@gmail.com" }
+    { name = "aleksandrtaranov" }
 ]
 requires-python = ">=3.12"
 dependencies = [
